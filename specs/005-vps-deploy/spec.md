@@ -1,0 +1,7 @@
+# Authorized VPS Docker deployment
+
+2026-12-27 user provided local secret-information.md with SSH target/key/passphrase and explicitly authorized checking access and deploying with Docker if reachable. Credentials remain local, excluded from source archive/build/Git/log/memory. No Git repository/HEAD exists.
+
+Acceptance: verify SSH host key using existing known-host trust (do not disable checking), authenticate using supplied identity/passphrase without persisting into global agent; inspect target Docker/resources/current services/port/data before mutation; deploy only this project into private app directory/release, use Docker Compose and persistent private volume/keyring; preserve existing services and secrets; publish loopback8787 only, use SSH tunnel for owner UI; verify real x86_64 build/health/HTTP401+authenticated200/static mobile assets/keyring/Codex preflight and persistent restart before reporting success. No real ChatGPT login/model request required or authorized by SSH credentials.
+
+Keep immutable source release and reproducible SHA256 evidence; promote current only after healthy checks; create keyring secret once without exposing its contents. Never overwrite existing volume's passphrase or prune unrelated resources, modify firewall/SSH/global Docker config, expose public port, copy SSH credentials into VPS image, or deploy to a target not supplied. Update deployment guide/tasks/handoff/context. Report concrete blocker if SSH/deployment/health fails.

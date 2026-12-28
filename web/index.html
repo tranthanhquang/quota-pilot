@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176b5b">
+  <title>Quota Pilot · Quản lý quota Codex</title>
+  <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.3 8A7 7 0 0 1 17 5l3 3M4 16l3 3a7 7 0 0 0 11.7-3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4 8 9 8 9s8-5 8-9V6zM9 12l2 2 4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H4v16h5m5-12 4 4-4 4M9 12h12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3z"/><path d="M12 9v5M12 17h.01"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  </svg>
+
+  <section id="access-screen" class="access-screen">
+    <div class="access-brand"><img class="access-brand-logo" src="/logo.svg?v=6" data-logo-light="/logo.svg?v=6" data-logo-dark="/logo-dark.svg?v=1" alt="Quota Pilot"></div>
+    <div class="access-card">
+      <span id="access-eyebrow" class="eyebrow">YOUR WORKSPACE</span>
+      <h1 id="access-title">Welcome back.</h1>
+      <p><span id="access-description-first">Manage accounts and track quota.</span><br><span id="access-description-second">Everything in one workspace.</span></p>
+      <form id="access-form">
+        <label id="access-key-label" for="access-key">Admin access key</label>
+        <input id="access-key" type="password" autocomplete="off" required placeholder="Enter your access key" spellcheck="false">
+        <p id="access-error" class="form-error" role="alert"></p>
+        <button class="button primary full" type="submit"><span id="access-submit-label">Open workspace</span> <svg><use href="#i-arrow"/></svg></button>
+      </form>
+    </div>
+    <div class="access-foot"><svg><use href="#i-shield"/></svg><span id="access-foot-label">Your access key stays in this tab's memory.</span></div>
+  </section>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Quota Pilot trang chủ"><img class="brand-logo" src="/logo.svg?v=6" data-logo-light="/logo.svg?v=6" data-logo-dark="/logo-dark.svg?v=1" alt="Quota Pilot"></a>
+      <div id="space-label" class="space-label">KHÔNG GIAN LÀM VIỆC</div>
+      <nav aria-label="Điều hướng chính">
+        <button id="nav-accounts" class="nav-item selected"><svg><use href="#i-grid"/></svg><span id="nav-accounts-label">Tài khoản</span> <span id="nav-count" class="nav-count">0</span></button>
+        <button id="nav-guide" class="nav-item"><svg><use href="#i-shield"/></svg><span id="nav-guide-label">Hướng dẫn sử dụng</span> <svg class="nav-arrow"><use href="#i-arrow"/></svg></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-workspace"><div class="owner-avatar">Q</div><span><strong id="sidebar-workspace-name">Personal workspace</strong><small id="sidebar-workspace-role">Local administration</small></span></div>
+        <div class="sidebar-actions">
+          <button id="sidebar-menu" class="icon-button sidebar-menu-trigger" aria-label="Mở tùy chọn không gian" aria-controls="sidebar-options" aria-expanded="false" title="Tùy chọn"><svg><use href="#i-more"/></svg></button>
+          <div id="sidebar-options" class="workspace-options sidebar-options" hidden>
+            <strong id="sidebar-preferences-label">Tùy chọn giao diện</strong>
+            <span id="sidebar-language-label">Ngôn ngữ</span>
+            <div class="option-segment"><button data-language="vi">Tiếng Việt</button><button data-language="en">English</button></div>
+            <span id="sidebar-appearance-label">Giao diện</span>
+            <div class="option-segment"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>
+            <button id="sidebar-logout" class="sidebar-logout" type="button">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="workspace-switcher"><button id="workspace-menu" class="workspace-menu" aria-expanded="false"><span id="workspace-label">Không gian làm việc</span><span>/</span><strong id="breadcrumb-page">Tài khoản</strong><svg><use href="#i-chevron"/></svg></button><div id="workspace-options" class="workspace-options" hidden><strong id="preferences-label">Tùy chọn giao diện</strong><span id="language-label">Ngôn ngữ</span><div class="option-segment"><button data-language="vi" class="active">Tiếng Việt</button><button data-language="en">English</button></div><span id="appearance-label">Giao diện</span><div class="option-segment"><button data-theme="light" class="active">Light</button><button data-theme="dark">Dark</button></div></div></div><span class="protected"><span></span><span id="private-label">Kết nối riêng tư</span></span><div class="mobile-only mobile-brand"><span class="brand-mark">q<span>p</span></span><div>quota<span class="brand-light">pilot</span><small>KHÔNG GIAN CÁ NHÂN</small></div></div><button id="mobile-lock" class="mobile-only mobile-lock" aria-label="Khóa giao diện web"><svg><use href="#i-logout"/></svg><span>Khóa</span></button></header>
+      <main>
+        <section class="page-title"><div><span id="overview-eyebrow" class="eyebrow">TỔNG QUAN</span><h1 id="overview-title">Tài khoản của bạn<span class="title-dot">.</span></h1><p>Một nơi để theo dõi quota Codex và sẵn sàng cho công việc tiếp theo.</p></div><button id="add-account" class="button primary"><svg><use href="#i-plus"/></svg><span id="add-account-label">Thêm tài khoản</span></button></section>
+        <section class="welcome-panel"><div class="welcome-icon"><svg><use href="#i-shield"/></svg></div><div><strong id="welcome-title">Biết giới hạn. Giữ nhịp làm việc.</strong><p id="welcome-description">Theo dõi cửa sổ 5 giờ, quota tuần và mốc reset từ Codex.</p></div><span id="welcome-chip" class="welcome-chip">Dữ liệu của bạn · Máy của bạn</span><div class="panel-orbit" aria-hidden="true"></div></section>
+        <section class="stats" aria-label="Thống kê tài khoản">
+          <article class="stat"><div><span id="stat-total-label">Tổng tài khoản</span><strong id="stat-total">0</strong><small id="stat-total-help">Trong không gian này</small></div><span class="stat-icon"><svg><use href="#i-user"/></svg></span></article>
+          <article class="stat"><div><span id="stat-auth-label">Đã đăng nhập</span><strong id="stat-auth">0</strong><small id="stat-auth-help">Trạng thái xác thực đã lưu</small></div><span class="stat-icon green"><svg><use href="#i-shield"/></svg></span></article>
+          <article class="stat"><div><span id="stat-limited-label">Đã chạm giới hạn</span><strong id="stat-limited">—</strong><small id="stat-limited-help">Theo lần kiểm tra gần nhất</small></div><span class="stat-icon amber"><svg><use href="#i-clock"/></svg></span></article>
+        </section>
+        <section class="accounts-section" aria-labelledby="accounts-heading">
+          <div class="section-heading"><h2 id="accounts-heading">Danh sách tài khoản <span id="list-count">0</span></h2><button id="reload-accounts" class="text-button"><svg><use href="#i-refresh"/></svg><span id="reload-label">Tải lại danh sách</span></button></div>
+          <div class="toolbar"><div class="filters" aria-label="Lọc theo xác thực"><button id="filter-all" class="filter active" data-filter="all" aria-pressed="true">Tất cả</button><button id="filter-authenticated" class="filter" data-filter="authenticated" aria-pressed="false">Đã đăng nhập</button><button id="filter-attention" class="filter" data-filter="attention" aria-pressed="false">Cần đăng nhập</button></div><label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Tìm tên hoặc email…" aria-label="Tìm tài khoản theo tên hoặc email"></label></div>
+          <p id="page-error" class="page-error" role="alert" hidden></p>
+          <div id="accounts-grid" class="accounts-grid" aria-live="polite"></div>
+          <div id="empty-state" class="empty-state" hidden><div class="empty-art"><span></span><svg><use href="#i-user"/></svg><span class="empty-plus">+</span></div><h3 id="empty-title">Một khởi đầu gọn gàng.</h3><p id="empty-description">Thêm tài khoản ChatGPT đầu tiên để theo dõi quota<br>và quản lý phiên làm việc của bạn.</p><button id="empty-add" class="button secondary"><svg><use href="#i-plus"/></svg>Thêm tài khoản đầu tiên</button></div>
+          <footer class="list-footer"><svg><use href="#i-clock"/></svg><span id="list-footer-label">Quota hiển thị từ lần kiểm tra gần nhất. Mốc reset không bảo đảm quota đã khôi phục.</span></footer>
+        </section>
+        <footer class="page-footer"><span>Quota Pilot <span class="version">v0.1</span></span><span id="page-footer-label">Ít thao tác hơn. Rõ ràng hơn.</span></footer>
+      </main>
+    </div>
+    <nav class="mobile-only mobile-navigation" aria-label="Điều hướng trên điện thoại"><button id="mobile-accounts" aria-current="page"><svg><use href="#i-grid"/></svg><span id="mobile-accounts-label">Tài khoản</span></button><button id="mobile-add"><span class="mobile-add-icon"><svg><use href="#i-plus"/></svg></span><span id="mobile-add-label">Thêm tài khoản</span></button><button id="mobile-guide"><svg><use href="#i-shield"/></svg><span id="mobile-guide-label">Hướng dẫn</span></button></nav>
+  </div>
+
+  <template id="account-template"><article class="account-card">
+    <div class="card-top"><div class="account-avatar"></div><div class="account-identity"><h3></h3><p class="account-email"></p></div><details class="account-menu"><summary aria-label="Tùy chọn tài khoản">⋯</summary><div><button data-action="rename">Đổi tên hiển thị</button><button data-action="relogin">Đăng nhập lại</button><button data-action="schedule">Đặt lịch kiểm thử</button><button data-action="history">Xem lịch sử</button><button data-action="logout">Đăng xuất tài khoản</button><button data-action="remove" class="danger-text">Xóa tài khoản</button></div></details></div>
+    <div class="card-badges"><span class="auth-badge"></span><span class="plan-badge"></span></div>
+    <div class="quota-window" data-window="fiveHour"><div class="quota-label"><span>Quota 5 giờ</span><strong></strong></div><progress max="100" value="0" aria-label="Phần trăm quota 5 giờ còn lại"></progress><div class="quota-meta"><span class="remaining"></span><span class="reset"></span></div></div>
+    <div class="quota-window" data-window="weekly"><div class="quota-label"><span>Quota tuần</span><strong></strong></div><progress max="100" value="0" aria-label="Phần trăm quota tuần còn lại"></progress><div class="quota-meta"><span class="remaining"></span><span class="reset"></span></div></div>
+    <div class="card-updated"></div><div class="card-alert" role="alert" hidden><svg><use href="#i-alert"/></svg><span></span></div><div class="card-actions"><button class="button secondary" data-action="status"><svg><use href="#i-refresh"/></svg>Kiểm tra quota</button><button class="button subtle" data-action="test"><svg><use href="#i-play"/></svg>Kiểm thử</button><button class="icon-button" data-action="history" aria-label="Xem lịch sử tài khoản" title="Lịch sử"><svg><use href="#i-clock"/></svg><span class="mobile-only">Lịch sử</span></button></div>
+  </article></template>
+
+  <dialog id="account-dialog" class="modal"><div class="modal-heading"><div><span class="eyebrow">KẾT NỐI TÀI KHOẢN</span><h2 id="account-dialog-title">Thêm một tài khoản.</h2></div><button class="icon-button close-dialog" aria-label="Đóng"><svg><use href="#i-close"/></svg></button></div><p class="modal-description">Đăng nhập qua OpenAI trên trình duyệt của bạn. Mỗi tài khoản có phiên riêng biệt.</p><form id="account-form"><label for="account-alias">Tên hiển thị</label><input id="account-alias" placeholder="Ví dụ: personal hoặc work" pattern="[A-Za-z][A-Za-z0-9_-]{0,47}" maxlength="48" required><small>Bắt đầu bằng chữ cái, dùng chữ, số, dấu gạch ngang hoặc gạch dưới.</small><p id="account-form-error" class="form-error" role="alert"></p><button class="button primary full" type="submit">Tiếp tục với OpenAI <svg><use href="#i-arrow"/></svg></button></form><div id="device-step" hidden><div class="device-status"><span class="spinner"></span><span id="device-status">Đang tạo liên kết đăng nhập…</span></div><div id="device-instructions" hidden><p>1. Mở trang đăng nhập OpenAI</p><a id="device-url" class="button secondary full" target="_blank" rel="noopener noreferrer">Mở trang đăng nhập <svg><use href="#i-link"/></svg></a><p>2. Hoàn tất đăng nhập trên OpenAI và quay lại trang này.</p><small>Trình duyệt sẽ chuyển về callback localhost. Đăng nhập trên cùng máy đang chạy Docker; ứng dụng chờ tối đa 3 phút.</small><!-- Device-code instructions retained, temporarily disabled: <p>2. Nhập mã bên dưới, rồi hoàn tất đăng nhập</p><div class="device-code"><strong id="device-code"></strong><button id="copy-code" class="text-button" type="button">Sao chép</button></div><small>Không chia sẻ mã. Trang này tự cập nhật sau khi bạn hoàn tất.</small> --></div><p id="device-error" class="form-error" role="alert"></p></div></dialog>
+
+  <dialog id="confirm-dialog" class="modal compact"><div class="modal-heading"><h2 id="confirm-title"></h2><button class="icon-button close-dialog" aria-label="Đóng"><svg><use href="#i-close"/></svg></button></div><p id="confirm-description" class="modal-description"></p><form id="confirm-form"><label id="rename-label" for="rename-input" hidden>Tên hiển thị mới</label><input id="rename-input" hidden pattern="[A-Za-z][A-Za-z0-9_-]{0,47}" maxlength="48"><div class="dialog-actions"><button type="button" class="button secondary close-dialog">Hủy</button><button id="confirm-submit" class="button primary" type="submit">Xác nhận</button></div></form></dialog>
+  <dialog id="schedule-dialog" class="modal compact"><div class="modal-heading"><div><span class="eyebrow">LỊCH TỰ ĐỘNG</span><h2 id="schedule-title">Đặt lịch kiểm thử.</h2></div><button class="icon-button close-dialog" aria-label="Đóng"><svg><use href="#i-close"/></svg></button></div><p class="modal-description">Lịch sẽ gửi một request thật cho đúng tài khoản này và có thể tiêu thụ quota.</p><form id="schedule-form"><label id="schedule-date-label" for="schedule-date">Ngày chạy</label><input id="schedule-date" type="date" required><label id="schedule-weekday-label" for="schedule-weekday" hidden>Thứ lặp hằng tuần</label><select id="schedule-weekday" hidden><option value="1">Thứ hai</option><option value="2">Thứ ba</option><option value="3">Thứ tư</option><option value="4">Thứ năm</option><option value="5">Thứ sáu</option><option value="6">Thứ bảy</option><option value="0">Chủ nhật</option></select><label for="schedule-time">Giờ chạy</label><input id="schedule-time" type="time" required><label for="schedule-timezone">Múi giờ</label><select id="schedule-timezone" required><option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh (UTC+7)</option><option value="UTC">UTC</option><option value="Asia/Tokyo">Asia/Tokyo (UTC+9)</option><option value="Asia/Singapore">Asia/Singapore (UTC+8)</option><option value="Asia/Kolkata">Asia/Kolkata (UTC+5:30)</option><option value="Europe/London">Europe/London</option><option value="Europe/Berlin">Europe/Berlin</option><option value="America/New_York">America/New_York</option><option value="America/Los_Angeles">America/Los_Angeles</option></select><fieldset class="schedule-repeat"><legend>Kiểu lặp</legend><div class="schedule-choices"><label class="schedule-choice"><input type="radio" name="schedule-recurrence" value="once" checked><span><strong>Chạy một lần</strong><small>Chỉ chạy vào ngày đã chọn</small></span></label><label class="schedule-choice"><input type="radio" name="schedule-recurrence" value="daily"><span><strong>Lặp hằng ngày</strong><small>Giữ nguyên giờ mỗi ngày</small></span></label><label class="schedule-choice"><input type="radio" name="schedule-recurrence" value="weekly"><span><strong>Lặp hằng tuần</strong><small>Tự suy ra thứ từ ngày đã chọn</small></span></label></div></fieldset><p id="schedule-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button secondary close-dialog">Hủy</button><button class="button primary" type="submit">Lưu lịch</button></div></form><div id="schedule-list" class="schedule-list"></div></dialog>
+  <dialog id="details-dialog" class="modal detail-modal"><div class="modal-heading"><div><span class="eyebrow" id="details-eyebrow">ACTIVITY HISTORY</span><h2 id="details-title"></h2></div><button class="icon-button close-dialog" aria-label="Đóng"><svg><use href="#i-close"/></svg></button></div><div id="details-content"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

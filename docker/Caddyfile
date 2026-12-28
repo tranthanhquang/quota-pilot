@@ -1,0 +1,9 @@
+{
+	servers {
+		strict_sni_host on
+	}
+}
+
+quota.example.com {
+	reverse_proxy quota:8787
+}

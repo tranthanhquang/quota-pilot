@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!.dockerignore
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src/
+!src/**
+!docker/
+!docker/entrypoint.sh
+!docker/healthcheck.sh
+!docker/gpt-quota.sh
+!web/
+!web/**
+!scripts/
+!scripts/copy-web.mjs

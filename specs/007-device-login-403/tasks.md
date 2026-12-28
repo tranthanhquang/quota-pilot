@@ -1,0 +1,16 @@
+# Device login 403 — authoritative checklist
+
+| ID | Status | Objective / acceptance | Depends on | Evidence |
+|---|---|---|---|---|
+| L01 | DONE | Investigate first, reproduce/source-verify and name actual cause | — | Actual app-server initial403; exact source-verified endpoint JSON403 unsupported_country_region_territory before user/account auth; no code issued; transient profile cleaned |
+| L02 | DONE | Accurate safe stage-specific403 + stopped UI failure state | L01 | Shared classifier DEVICE_AUTH_FORBIDDEN for exact initial phrase; bare403 generic; UI spinner/busy/instructions cleanup, no fallback/retry/security bypass |
+| L03 | DONE | Focused classification/provider/HTTP/UI regression and build/lint/typecheck | L02 | Four new regression tests failed before fixes; final build/lint/typecheck exit0; focused5 files78 passed/1 opt-in real-local smoke skipped; actual source diff self-review |
+| L04 | DONE | Native immutable VPS update + data/TLS/auth/assets/specialized real error checks | L03 | Actual archive/36 source hashes/config/build/up healthy; original owner key/SQLite inode/records/unlock/WireGuard retained; real temporary-profile Codex now DEVICE_AUTH_FORBIDDEN and no code issued; external trusted TLS/same cert/exact assets/API401+owner200/manage pass |
+| L05 | DONE | Troubleshooting/operator/context/tasks/handoff and temp cleanup | L04 | Troubleshooting/operator/security/current-release docs/context/tasks/handoff updated; final36-file fingerprint/links pass; remote scripts/profiles absent, task-only SSH/research/archive/check/snapshot helpers and pointer removed; no credentials/raw response persisted |
+| L06 | BLOCKED | Real device code/login acceptance | L01 | OpenAI rejects this request origin with unsupported_country_region_territory; cannot fix server policy in app. Requires OpenAI access-policy/geolocation verification and then user-completed device auth |
+
+Overall **PARTIAL**: app error/UI handling fixed and deployed, external real-login acceptance remains BLOCKED. No fake authentication or provider fallback.
+
+Release `20261227T160553Z-8ebf6c8641f4`, source SHA256 `8ebf6c8641f446a73f966a0c143f2e6af4c532ef326be4b2ddf21e30ba1c9b03` (36 whitelisted files), archive SHA256 `592692238150654ebb67bf4ff8bf8ca90dc39fd92a2547211ab2d93bc77043e4`, native image `sha256:fdd2198604b3647c11ad9e65868e77d4ae154be0dcee6e5cb35a68db3b78acf6`. No Git revision available. Same pinned Caddy image/config/certificate and original app data/secret.
+
+Actual checks: `npm run build`, `npm run lint`, `npm run typecheck` exit0; focused security/UI/provider/service/web tests5 files78 pass,1 real-local opt-in skipped. Four new regression tests failed before fix. Actual remote `compose config/build/up --wait`, key/DB/unlock/WireGuard preservation and owner API pass. Real deployed provider login-start now returns DEVICE_AUTH_FORBIDDEN and cleans its /tmp profile; this is correct error handling, not a successful login. External trusted TLS and HTML/CSS/JS byte checks pass, API401 without owner, deployed manage web-token output validated in memory only. Temporary remote test harness initially expected FORBIDDEN for synthetic `HTTP403 denied` (not an actual response, lacks regex delimiter); corrected test input to `HTTP 403 denied` then resumed; no production code change or weakening of actual403 assertions.

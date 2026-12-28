@@ -1,0 +1,30 @@
+services:
+  quota:
+    environment:
+      GPT_QUOTA_WEB_ORIGIN: https://quota.example.com
+  caddy:
+    image: ${GPT_QUOTA_CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    read_only: true
+    ports:
+      - "80:80"
+      - "443:443"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      quota:
+        condition: service_healthy
+
+volumes:
+  caddy-data:
+  caddy-config:

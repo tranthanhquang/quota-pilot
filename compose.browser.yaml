@@ -1,0 +1,6 @@
+services:
+  quota:
+    environment:
+      GPT_QUOTA_BROWSER_CALLBACK: "1"
+    ports:
+      - "127.0.0.1:1457:1456"

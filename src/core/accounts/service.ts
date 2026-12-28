@@ -15,19 +15,21 @@ export function verifyIdentity(account: Account, identity: Identity): void {
   } else if (identity.providerUserId === null && identity.email === null) throw new AppError('IDENTITY');
 }
 
+type StatusSource = 'manual' | 'automatic';
+
 export class AccountService {
   constructor(private readonly store: Store, private readonly root: string, private readonly factory: ProviderFactory) {}
 
-  private recordError(id: string, error: unknown): AppError {
+  private recordError(id: string, error: unknown, source?: StatusSource): AppError {
     const safe = safeError(error);
     this.store.transaction(() => {
       if (safe.code === 'AUTH' || safe.code === 'IDENTITY') this.store.setAuth(id, 'expired');
-      this.store.event(id, safe.code === 'AUTH' || safe.code === 'IDENTITY' ? 'auth_error' : safe.code === 'RATE_LIMIT' ? 'rate_limit_error' : 'error', { code: safe.code });
+      this.store.event(id, safe.code === 'AUTH' || safe.code === 'IDENTITY' ? 'auth_error' : safe.code === 'RATE_LIMIT' ? 'rate_limit_error' : 'error', { code: safe.code, ...(source ? { source } : {}) });
     });
     return safe;
   }
 
-  private async using<T>(selector: string, operation: (account: Account, provider: QuotaProvider) => Promise<T>): Promise<T> {
+  private async using<T>(selector: string, operation: (account: Account, provider: QuotaProvider) => Promise<T>, source?: StatusSource): Promise<T> {
     const selected = this.store.account(selector);
     return withLock(profileDirectory(this.root, selected.id), async () => {
       let provider: QuotaProvider | undefined;
@@ -35,7 +37,11 @@ export class AccountService {
         const account = this.store.account(selected.id);
         provider = await this.factory(profileDirectory(this.root, account.id));
         return await operation(account, provider);
-      } catch (error) { throw this.recordError(selected.id, error); }
+      } catch (error) {
+        const safe = safeError(error);
+        if (safe.code === 'LOCKED') throw error;
+        throw this.recordError(selected.id, error, source);
+      }
       finally { await provider?.close(); }
     });
   }
@@ -73,13 +79,13 @@ export class AccountService {
     this.store.updateIdentity(account.id, identity);
   }
 
-  async status(selector: string): Promise<QuotaSnapshot> {
+  async status(selector: string, source: StatusSource = 'manual'): Promise<QuotaSnapshot> {
     return this.using(selector, async (account, provider) => {
       await this.authenticated(account, provider);
       const snapshot = await provider.quota();
       this.store.snapshot(account.id, snapshot);
       return snapshot;
-    });
+    }, source);
   }
 
   async test(selector: string): Promise<TestResult> {

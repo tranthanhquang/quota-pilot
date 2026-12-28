@@ -50,7 +50,7 @@ Quota Pilot manages independent Codex profiles for your ChatGPT accounts. Codex 
 |---|---|---|
 | Open dashboard / Reload list | Read cached account and quota data | No |
 | Check quota | Read current quota through Codex | No |
-| Automatic quota refresh | Browser reads verified accounts on a 60-second quiet timer while dashboard is unlocked; each completed automatic or manual quota response resets the timer | No |
+| Automatic quota refresh | VPS scheduler reads verified accounts every 60 seconds; the browser only reads cached results | No |
 | Sign in | Browser OAuth; UI reads quota once afterward | No |
 | Test | Fixed test turn; compare quota before/after | **Yes** |
 | Scheduled test | Same test for the selected account | **Yes** |
@@ -394,7 +394,7 @@ Quota Pilot quản lý profile Codex độc lập cho từng tài khoản ChatGP
 |---|---|---|
 | Mở trang / Tải lại danh sách | Đọc dữ liệu đã lưu | Không |
 | Kiểm tra quota | Đọc quota hiện tại qua Codex | Không |
-| Tự động cập nhật quota | Browser đọc các tài khoản đã xác thực theo timer nghỉ 60 giây khi dashboard đang mở; mỗi response quota tự động hoặc thủ công hoàn tất sẽ đặt lại timer | Không |
+| Tự động cập nhật quota | Scheduler trên VPS đọc các tài khoản đã xác thực mỗi 60 giây; browser chỉ đọc kết quả đã lưu | Không |
 | Đăng nhập | Browser OAuth; UI đọc quota một lần sau đó | Không |
 | Kiểm thử | Turn cố định, so sánh quota trước/sau | **Có** |
 | Lịch kiểm thử | Cùng phép thử, đúng tài khoản đã chọn | **Có** |

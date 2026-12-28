@@ -10,6 +10,28 @@ let store: Store | undefined;
 afterEach(async () => { store?.close(); if (root) await rm(root, { recursive: true, force: true }); store = undefined; root = undefined; });
 
 describe('persistent daily scheduler', () => {
+  it('refreshes authenticated quota on the VPS and skips a fresh snapshot', async () => {
+    root = await mkdtemp(join(tmpdir(), 'gpt-quota-scheduler-')); store = new Store(root);
+    const account = store.create('quota'); store.authenticated(account.id, { providerUserId: 'u', email: 'a@example.test', plan: 'plus' });
+    const snapshot = { checkedAt: new Date().toISOString(), bucket: 'primary', fiveHour: null, weekly: null, limitReached: null };
+    const status = vi.fn(async (id: string) => { store!.snapshot(id, snapshot); return snapshot; });
+    const scheduler = new Scheduler(store, { test: vi.fn(), status } as never);
+    await (scheduler as unknown as { refreshQuota(): Promise<void> }).refreshQuota();
+    await (scheduler as unknown as { refreshQuota(): Promise<void> }).refreshQuota();
+    expect(status).toHaveBeenCalledTimes(1);
+    expect(status).toHaveBeenCalledWith(account.id, 'automatic');
+    scheduler.stop();
+  });
+
+  it('exposes the latest automatic quota error until a quota snapshot succeeds', async () => {
+    root = await mkdtemp(join(tmpdir(), 'gpt-quota-scheduler-')); store = new Store(root);
+    const account = store.create('quota-error'); store.authenticated(account.id, { providerUserId: 'u', email: 'a@example.test', plan: 'plus' });
+    store.event(account.id, 'error', { code: 'NETWORK', source: 'automatic' });
+    expect(store.latestAutomaticQuotaError(account.id)).toBe('NETWORK');
+    store.snapshot(account.id, { checkedAt: new Date().toISOString(), bucket: null, fiveHour: null, weekly: null, limitReached: null });
+    expect(store.latestAutomaticQuotaError(account.id)).toBeNull();
+  });
+
   it('advances daily schedules and executes a due one-time request once', async () => {
     root = await mkdtemp(join(tmpdir(), 'gpt-quota-scheduler-')); store = new Store(root);
     const account = store.create('scheduled'); store.authenticated(account.id, { providerUserId: 'u', email: 'a@example.test', plan: 'plus' });

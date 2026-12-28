@@ -5,6 +5,7 @@ import { safeError } from '../utils/errors.js';
 import { nextDailyRun as nextTimezoneDailyRun, nextWeeklyRun as nextTimezoneWeeklyRun, defaultTimezone, type SupportedTimezone } from './timezone.js';
 
 const GRACE_MS = 60 * 1000;
+const QUOTA_INTERVAL_MS = 60 * 1000;
 
 export function nextDailyRun(runAt: string, timezone: SupportedTimezone = defaultTimezone): string {
   return nextTimezoneDailyRun(runAt, timezone);
@@ -22,7 +23,9 @@ function nextRunAfter(runAt: string, now: number, timezone: SupportedTimezone, n
 
 export class Scheduler {
   private timer: NodeJS.Timeout | undefined;
+  private quotaTimer: NodeJS.Timeout | undefined;
   private running = false;
+  private quotaRunning = false;
 
   constructor(private readonly store: Store, private readonly service: AccountService) {}
 
@@ -31,11 +34,15 @@ export class Scheduler {
     this.timer = setInterval(() => { void this.tick(); }, 1000);
     this.timer.unref();
     void this.tick();
+    this.quotaTimer = setInterval(() => { void this.refreshQuota(); }, QUOTA_INTERVAL_MS);
+    this.quotaTimer.unref();
   }
 
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = undefined;
+    if (this.quotaTimer) clearInterval(this.quotaTimer);
+    this.quotaTimer = undefined;
   }
 
   private async tick(): Promise<void> {
@@ -68,5 +75,18 @@ export class Scheduler {
       const safe = safeError(error);
       this.store.finishSchedule(schedule.id, 'failed', safe.code);
     }
+  }
+
+  private async refreshQuota(): Promise<void> {
+    if (this.quotaRunning) return;
+    this.quotaRunning = true;
+    try {
+      const now = Date.now();
+      for (const account of this.store.accounts().filter(item => item.authStatus === 'authenticated')) {
+        if (account.lastChecked && now - Date.parse(account.lastChecked) < QUOTA_INTERVAL_MS) continue;
+        try { await this.service.status(account.id, 'automatic'); }
+        catch (error) { if (safeError(error).code !== 'LOCKED') continue; }
+      }
+    } finally { this.quotaRunning = false; }
   }
 }

@@ -128,7 +128,7 @@ export function createWebServer(options: { store: Store; root: string; factory: 
     if (!validWebToken(request.headers.authorization, token) || (options.tokenExpiresAt !== undefined && Date.now() >= options.tokenExpiresAt)) throw new HttpError(401, 'TOKEN_EXPIRED', 'Mã truy cập đã hết hạn. Hãy lấy mã mới và khởi động lại web.');
     if (url.search && !url.pathname.endsWith('/history')) throw invalid();
     if (request.method === 'GET' && url.pathname === '/api/accounts') {
-      json(response, 200, { accounts: store.accounts().map(account => ({ ...account, quota: store.latest(account.id) })) }); return;
+      json(response, 200, { accounts: store.accounts().map(account => ({ ...account, quota: store.latest(account.id), quotaError: store.latestAutomaticQuotaError(account.id) })) }); return;
     }
     const taskMatch = /^\/api\/tasks\/([a-f0-9-]+)$/.exec(url.pathname);
     if (request.method === 'GET' && taskMatch) {

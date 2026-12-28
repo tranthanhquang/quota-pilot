@@ -141,7 +141,7 @@ function render() {
       row.querySelector('.reset').title = quota?.resetsAt ?? t('notAvailable');
     }
     card.querySelector('.card-updated').textContent = busy.has(account.id) ? t('processing') : account.lastChecked ? `${language === 'en' ? 'Last updated' : 'Cập nhật lần cuối'} ${date(account.lastChecked)}` : t('neverChecked');
-    const cardAlert = card.querySelector('.card-alert'); const quotaError = quotaErrors.get(account.id); cardAlert.hidden = !quotaError; if (quotaError) cardAlert.querySelector('span').textContent = `${t('autoCheckError')}: ${quotaError}`;
+    const cardAlert = card.querySelector('.card-alert'); const quotaError = account.quotaError ?? quotaErrors.get(account.id); cardAlert.hidden = !quotaError; if (quotaError) cardAlert.querySelector('span').textContent = `${t('autoCheckError')}: ${quotaError}`;
     card.querySelector('[data-window="fiveHour"] .quota-label > span').textContent = language === 'en' ? '5-hour quota' : 'Quota 5 giờ';
     card.querySelector('[data-window="weekly"] .quota-label > span').textContent = language === 'en' ? 'Weekly quota' : 'Quota tuần';
     const actionLabels = { status: language === 'en' ? 'Check quota' : 'Kiểm tra quota', test: language === 'en' ? 'Test' : 'Kiểm thử', history: language === 'en' ? 'History' : 'Lịch sử' };
@@ -207,7 +207,7 @@ async function runAutomaticQuotaChecks() {
   } finally { autoQuotaRunning = false; if (token) { render(); resetAutoQuotaTimer(); } }
 }
 function startAutoQuotaChecks() {
-  resetAutoQuotaTimer();
+  // Quota refresh runs in the VPS scheduler; the browser only reads cached results.
 }
 function resetAutoQuotaTimer() {
   if (autoQuotaTimer !== undefined) clearTimeout(autoQuotaTimer);

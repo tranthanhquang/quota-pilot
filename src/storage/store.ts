@@ -183,6 +183,17 @@ export class Store {
     return row ? JSON.parse(String(row.data)) as QuotaSnapshot : null;
   }
 
+  latestAutomaticQuotaError(id: string): string | null {
+    const rows = this.db.prepare('SELECT kind,data FROM history WHERE accountId=? ORDER BY id DESC LIMIT 100').all(id) as Array<{ kind: string; data: string }>;
+    for (const row of rows) {
+      if (row.kind === 'quota_check') return null;
+      if (!['auth_error', 'rate_limit_error', 'error'].includes(row.kind)) continue;
+      const data = JSON.parse(row.data) as { code?: unknown; source?: unknown };
+      return data.source === 'automatic' && typeof data.code === 'string' ? data.code : null;
+    }
+    return null;
+  }
+
   history(id: string, limit = 50): HistoryEvent[] {
     if (!Number.isInteger(limit) || limit < 1 || limit > 1000) throw new AppError('INVALID_INPUT');
     return this.db.prepare('SELECT * FROM history WHERE accountId=? ORDER BY id DESC LIMIT ?').all(id, limit)

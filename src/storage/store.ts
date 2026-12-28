@@ -6,8 +6,14 @@ import { parseAlias } from '../config/index.js';
 import type { Account, AuthStatus, EventKind, HistoryEvent, Identity, QuotaSnapshot, Schedule } from '../types/index.js';
 import { AppError } from '../utils/errors.js';
 
+export interface StoreChange {
+  accountId: string | null;
+  fields: string[];
+}
+
 export class Store {
   private readonly db: DatabaseSync;
+  private readonly observers = new Set<(change: StoreChange) => void>();
 
   constructor(root: string) {
     const path = join(root, 'quota.sqlite');
@@ -61,6 +67,18 @@ export class Store {
     }
   }
 
+  subscribe(listener: (change: StoreChange) => void): () => void {
+    this.observers.add(listener);
+    return () => this.observers.delete(listener);
+  }
+
+  private changed(accountId: string | null, fields: string[]): void {
+    queueMicrotask(() => {
+      const change = { accountId, fields };
+      for (const observer of this.observers) observer(change);
+    });
+  }
+
   transaction<T>(operation: () => T): T {
     this.db.exec('BEGIN IMMEDIATE');
     try { const result = operation(); this.db.exec('COMMIT'); return result; }
@@ -89,21 +107,26 @@ export class Store {
     const repeat = typeof recurrence === 'boolean' ? (recurrence ? 'daily' : 'once') : recurrence;
     this.db.prepare('INSERT INTO schedules(id,accountId,runAt,repeatDaily,repeatWeekly,enabled,createdAt,timezone) VALUES(?,?,?,?,?,1,?,?)')
       .run(id, accountId, runAt, repeat === 'daily' ? 1 : 0, repeat === 'weekly' ? 1 : 0, new Date().toISOString(), timezone);
+    this.changed(accountId, ['schedules']);
     return this.schedule(id);
   }
 
   claimSchedule(id: string, runAt: string, nextRunAt: string | null): boolean {
     const result = this.db.prepare('UPDATE schedules SET runAt=?,enabled=?,lastRunAt=? WHERE id=? AND enabled=1 AND runAt=?')
       .run(nextRunAt ?? runAt, nextRunAt === null ? 0 : 1, new Date().toISOString(), id, runAt);
-    return Number(result.changes) === 1;
+    const changed = Number(result.changes) === 1;
+    if (changed) this.changed(String(this.db.prepare('SELECT accountId FROM schedules WHERE id=?').get(id)?.accountId ?? ''), ['schedules']);
+    return changed;
   }
 
   finishSchedule(id: string, status: Schedule['lastStatus'], errorCode: string | null): void {
     this.db.prepare('UPDATE schedules SET lastStatus=?,lastErrorCode=? WHERE id=?').run(status, errorCode, id);
+    this.changed(String(this.db.prepare('SELECT accountId FROM schedules WHERE id=?').get(id)?.accountId ?? ''), ['schedules']);
   }
 
   removeSchedule(accountId: string, id: string): void {
     this.db.prepare('DELETE FROM schedules WHERE accountId=? AND id=?').run(accountId, id);
+    this.changed(accountId, ['schedules']);
   }
 
   completedLogin(attemptId: string): Account | null {
@@ -123,6 +146,7 @@ export class Store {
     const name = parseAlias(alias ?? `account-${id.slice(0, 8)}`);
     this.assertAliasAvailable(name);
     this.db.prepare("INSERT INTO accounts(id,alias,authStatus) VALUES(?,?,'pending')").run(id, name);
+    this.changed(id, ['account']);
     return this.account(id);
   }
 
@@ -135,25 +159,30 @@ export class Store {
     parseAlias(alias);
     this.assertAliasAvailable(alias, id);
     this.db.prepare('UPDATE accounts SET alias=? WHERE id=?').run(alias, id);
+    this.changed(id, ['alias']);
     return this.account(id);
   }
 
   authenticated(id: string, identity: Identity): void {
     this.db.prepare("UPDATE accounts SET providerUserId=?,email=?,plan=?,authStatus='authenticated',lastLogin=? WHERE id=?")
       .run(identity.providerUserId, identity.email, identity.plan, new Date().toISOString(), id);
+    this.changed(id, ['authStatus', 'identity']);
   }
 
   updateIdentity(id: string, identity: Identity): void {
     this.db.prepare("UPDATE accounts SET providerUserId=COALESCE(providerUserId,?),email=?,plan=?,authStatus='authenticated' WHERE id=?")
       .run(identity.providerUserId, identity.email, identity.plan, id);
+    this.changed(id, ['authStatus', 'identity']);
   }
 
   setAuth(id: string, status: AuthStatus): void {
     this.db.prepare('UPDATE accounts SET authStatus=? WHERE id=?').run(status, id);
+    this.changed(id, ['authStatus']);
   }
 
   successfulRequest(id: string): void {
     this.db.prepare('UPDATE accounts SET lastSuccessfulRequest=? WHERE id=?').run(new Date().toISOString(), id);
+    this.changed(id, ['lastSuccessfulRequest']);
   }
 
   event(id: string, kind: EventKind, data: unknown): void {
@@ -176,6 +205,7 @@ export class Store {
         }
       }
     });
+    this.changed(id, ['quota', 'lastChecked', 'history']);
   }
 
   latest(id: string): QuotaSnapshot | null {
@@ -200,6 +230,6 @@ export class Store {
       .map(row => ({ id: Number(row.id), accountId: String(row.accountId), kind: row.kind as EventKind, createdAt: String(row.createdAt), data: JSON.parse(String(row.data)) as unknown }));
   }
 
-  remove(id: string): void { this.db.prepare('DELETE FROM accounts WHERE id=?').run(id); }
+  remove(id: string): void { this.db.prepare('DELETE FROM accounts WHERE id=?').run(id); this.changed(id, ['account']); }
   close(): void { this.db.close(); }
 }

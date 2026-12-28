@@ -56,7 +56,7 @@ describe('dashboard DOM behavior (not a real browser rendering test)', () => {
     await unlock();
     expect(query('#workspace').hasAttribute('hidden')).toBe(false);
     expect(document.querySelectorAll('.account-card')).toHaveLength(2);
-    expect(calls.map(c => c.path)).toEqual(['/api/accounts']);
+    expect(calls.map(c => c.path)).toEqual(['/api/accounts', '/api/events']);
     expect(window.localStorage.length).toBe(0); expect(window.sessionStorage.length).toBe(0);
     expect((query('#access-key') as unknown as HTMLInputElement).value).toBe('');
   });
@@ -153,7 +153,7 @@ describe('dashboard DOM behavior (not a real browser rendering test)', () => {
     const search = query('#search') as unknown as HTMLInputElement; search.value = 'missing'; search.dispatchEvent(new window.Event('input') as unknown as Event);
     expect(document.querySelectorAll('.account-card')).toHaveLength(0);
     expect(query('#empty-title').textContent).toBe('No accounts found.');
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(2);
   });
 
   it('never sends test request before confirmation, then uses exact selected account once', async () => {
@@ -313,7 +313,7 @@ describe('dashboard DOM behavior (not a real browser rendering test)', () => {
     expect((query('#details-dialog') as unknown as HTMLDialogElement).open).toBe(true);
     click('#mobile-lock');
     expect(query('#workspace').hasAttribute('hidden')).toBe(true);
-    expect(calls.map(c => c.path)).toEqual(['/api/accounts']);
+    expect(calls.map(c => c.path)).toEqual(['/api/accounts', '/api/events']);
   });
 
   it('quota value/caption preserve desktop text and N/A semantics after mobile reflow', async () => {

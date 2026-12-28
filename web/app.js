@@ -1,4 +1,4 @@
-/* global document, window, fetch, setTimeout, clearTimeout, URL, localStorage */
+/* global document, window, fetch, setTimeout, clearTimeout, URL, localStorage, AbortController, TextDecoder */
 const $ = selector => document.querySelector(selector);
 let token = '';
 let accounts = [];
@@ -11,6 +11,7 @@ let scheduleAccount;
 let scheduleSubmitting = false;
 let autoQuotaTimer;
 let autoQuotaRunning = false;
+let storeObserver;
 const quotaErrors = new Map();
 const busy = new Set();
 const AUTO_QUOTA_INTERVAL_MS = 60_000;
@@ -89,6 +90,7 @@ function toast(message, error = false) {
 
 function lock() {
   if (autoQuotaTimer !== undefined) clearTimeout(autoQuotaTimer); autoQuotaTimer = undefined; autoQuotaRunning = false; quotaErrors.clear();
+  storeObserver?.abort(); storeObserver = undefined;
   token = ''; generation++; accounts = []; busy.clear();
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   $('#accounts-grid').replaceChildren(); $('#details-content').replaceChildren();
@@ -207,7 +209,29 @@ async function runAutomaticQuotaChecks() {
   } finally { autoQuotaRunning = false; if (token) { render(); resetAutoQuotaTimer(); } }
 }
 function startAutoQuotaChecks() {
-  // Quota refresh runs in the VPS scheduler; the browser only reads cached results.
+  startStoreObserver();
+}
+
+async function startStoreObserver() {
+  if (!window.ReadableStream) return;
+  storeObserver?.abort();
+  const controller = new AbortController(); storeObserver = controller;
+  const current = generation;
+  try {
+    const response = await fetch('/api/events', { headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' }, cache: 'no-store', signal: controller.signal });
+    if (!response.ok || !response.body?.getReader) return;
+    const reader = response.body.getReader(); const decoder = new TextDecoder();
+    let buffer = '';
+    while (current === generation && token) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      const lines = buffer.split('\n'); buffer = lines.pop() ?? '';
+      if (lines.some(line => line === 'event: store-change')) await reload().catch(() => {});
+    }
+  } catch {
+    if (!controller.signal.aborted && current === generation && token) setTimeout(() => { if (token && current === generation) void startStoreObserver(); }, 5_000);
+  }
 }
 function resetAutoQuotaTimer() {
   if (autoQuotaTimer !== undefined) clearTimeout(autoQuotaTimer);

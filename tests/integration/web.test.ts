@@ -124,6 +124,19 @@ describe('authenticated HTTP dashboard', () => {
     expect(JSON.stringify(data)).not.toContain(token); expect(factory).not.toHaveBeenCalled();
   });
 
+  it('streams authenticated store changes to browser subscribers', async () => {
+    const response = await api('/api/events');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    const reader = response.body!.getReader(); const decoder = new TextDecoder();
+    const first = await reader.read(); expect(decoder.decode(first.value)).toContain(': connected');
+    const account = authenticated('observer'); store.snapshot(account.id, normalizeQuota({}));
+    let payload = '';
+    for (let i = 0; i < 10 && !payload.includes('event: store-change'); i++) payload += decoder.decode((await reader.read()).value);
+    expect(payload).toContain('event: store-change'); expect(payload).toContain(account.id);
+    await reader.cancel();
+  });
+
   it('supports browser-login task with transient URL and real SQLite history', async () => {
     const response = await api('/api/login', 'POST', { alias: 'work' }); expect(response.status).toBe(202);
     const { taskId } = await response.json();

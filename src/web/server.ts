@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { aliasSchema, accountIdSchema } from '../config/index.js';
 import { AccountService } from '../core/accounts/service.js';
 import type { ProviderFactory } from '../providers/provider.interface.js';
-import type { Store } from '../storage/store.js';
+import type { Store, StoreChange } from '../storage/store.js';
 import { AppError, safeError } from '../utils/errors.js';
 import { publicWebOrigin, validWebToken } from './access.js';
 import { Scheduler } from './scheduler.js';
@@ -58,6 +58,13 @@ export function createWebServer(options: { store: Store; root: string; factory: 
   const assets = options.assets ?? new URL('./public/', import.meta.url);
   const publicOrigin = publicWebOrigin(options.publicOrigin);
   const requestWindows = new Map<string, { startedAt: number; count: number }>();
+  const subscribers = new Set<ServerResponse>();
+  const unsubscribe = store.subscribe((change: StoreChange) => {
+    const payload = `event: store-change\ndata: ${JSON.stringify(change)}\n\n`;
+    for (const subscriber of subscribers) {
+      try { subscriber.write(payload); } catch { subscribers.delete(subscriber); }
+    }
+  });
 
   function task(action: string, accountId: string | null, work: (record: Task) => Promise<unknown>): Task {
     for (const [id, record] of tasks) if (record.finishedAt && Date.now() - record.finishedAt > 300_000) tasks.delete(id);
@@ -130,6 +137,21 @@ export function createWebServer(options: { store: Store; root: string; factory: 
     if (request.method === 'GET' && url.pathname === '/api/accounts') {
       json(response, 200, { accounts: store.accounts().map(account => ({ ...account, quota: store.latest(account.id), quotaError: store.latestAutomaticQuotaError(account.id) })) }); return;
     }
+    if (request.method === 'GET' && url.pathname === '/api/events') {
+      response.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+      });
+      response.write(': connected\n\n');
+      subscribers.add(response);
+      const keepAlive = setInterval(() => response.write(': keepalive\n\n'), 25_000);
+      keepAlive.unref();
+      const close = () => { clearInterval(keepAlive); subscribers.delete(response); };
+      response.on('close', close);
+      request.on('close', close);
+      return;
+    }
     const taskMatch = /^\/api\/tasks\/([a-f0-9-]+)$/.exec(url.pathname);
     if (request.method === 'GET' && taskMatch) {
       const record = tasks.get(taskMatch[1]!);
@@ -199,6 +221,9 @@ export function createWebServer(options: { store: Store; root: string; factory: 
     server,
     async close(): Promise<void> {
       scheduler.stop();
+      unsubscribe();
+      for (const subscriber of subscribers) subscriber.end();
+      subscribers.clear();
       await new Promise<void>(resolve => server.close(() => resolve()));
       await Promise.allSettled(pending);
       tasks.clear();

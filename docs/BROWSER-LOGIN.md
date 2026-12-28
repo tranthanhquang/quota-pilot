@@ -12,6 +12,16 @@ cd <repo-path>
 
 Mở http://localhost:8787, nhập mã quản trị cũ, thêm/đăng nhập lại tài khoản rồi bấm link OpenAI. Hoàn tất trên cùng máy đang chạy Docker; callback là `http://127.0.0.1:1457/auth/callback`. Sau trang kết quả Codex, quay lại Quota Pilot. Không cần bật device-code login cho phương thức browser này. Quyền tài khoản/workspace và chính sách truy cập OpenAI vẫn áp dụng; không hứa bypass blocker khu vực của VPS.
 
+Trên VPS, giữ callback loopback và forward bằng SSH; không đổi redirect thành IP public:
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:8787:127.0.0.1:8787 \
+  -L 127.0.0.1:1457:127.0.0.1:1457 user@YOUR_VPS
+```
+
+Bật `compose.browser.yaml` cùng release trước khi mở login. Port `1457` không được public. Forwarding chỉ đưa callback tới Codex; không xử lý hoặc lấy token.
+
 Ứng dụng chờ tối đa3 phút và chỉ một browser login cùng lúc. Đóng dialog không hủy yêu cầu; chờ kết thúc/hết hạn trước khi tạo phiên khác. Không chia sẻ authUrl hoặc callback URL. Mã quản trị web vẫn là mã local cũ, không phải token OpenAI.
 
 ## Docker callback và cổng1455

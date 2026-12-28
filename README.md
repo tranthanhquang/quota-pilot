@@ -225,6 +225,37 @@ ssh -N -o ExitOnForwardFailure=yes \
 
 Open **http://localhost:8787** and enter the **VPS** key. Keep port `8787` private.
 
+**Browser OAuth on a VPS through an SSH callback tunnel:** the redirect URI remains Codex's registered loopback callback (`http://127.0.0.1:1457/auth/callback`). Do not replace it with `http://VPS_IP:1457` or expose port `1457` publicly. Enable the browser callback override from the same release, then restart the app while no login or test is running:
+
+~~~bash
+docker compose -p quota-pilot \
+  --env-file /path/to/release/deploy.env \
+  -f /path/to/release/compose.yaml \
+  -f /path/to/release/compose.browser.yaml \
+  up -d --no-build --wait --wait-timeout 90
+~~~
+
+For the release-based layout described in [`docs/VPS.md`](docs/VPS.md), replace `/path/to/release` with the current release automatically:
+
+~~~bash
+release=$(readlink -f ~/apps/quota-pilot/current)
+docker compose -p quota-pilot \
+  --env-file "$release/deploy.env" \
+  -f "$release/compose.yaml" \
+  -f "$release/compose.browser.yaml" \
+  up -d --no-build --wait --wait-timeout 90
+~~~
+
+From your personal computer, forward both the dashboard and the registered callback port:
+
+~~~bash
+ssh -N -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:8787:127.0.0.1:8787 \
+  -L 127.0.0.1:1457:127.0.0.1:1457 user@YOUR_VPS
+~~~
+
+Keep this terminal open, open **http://localhost:8787**, and start **Continue with OpenAI**. OpenAI sends the callback to your local loopback; SSH forwards it to Codex on the VPS. Port `1457` must be free on your computer and remains private. This does not bypass OpenAI source-network or regional policy; if the VPS is rejected upstream, use an allowed source network or the local Docker setup.
+
 **Optional `./manage` wrapper** for this simple source-root VPS layout:
 
 ~~~bash
@@ -537,6 +568,37 @@ ssh -N -o ExitOnForwardFailure=yes \
 ~~~
 
 Mở **http://localhost:8787**, nhập mã từ **VPS**. Giữ `8787` private.
+
+**Browser OAuth trên VPS qua SSH tunnel:** redirect vẫn phải là callback loopback Codex đã đăng ký (`http://127.0.0.1:1457/auth/callback`). Không đổi thành `http://VPS_IP:1457` và không public port `1457`. Bật override browser từ đúng release rồi restart khi không có login hoặc test đang chạy:
+
+~~~bash
+docker compose -p quota-pilot \
+  --env-file /path/to/release/deploy.env \
+  -f /path/to/release/compose.yaml \
+  -f /path/to/release/compose.browser.yaml \
+  up -d --no-build --wait --wait-timeout 90
+~~~
+
+Với layout chia release trong [`docs/VPS.md`](docs/VPS.md), dùng release hiện tại:
+
+~~~bash
+release=$(readlink -f ~/apps/quota-pilot/current)
+docker compose -p quota-pilot \
+  --env-file "$release/deploy.env" \
+  -f "$release/compose.yaml" \
+  -f "$release/compose.browser.yaml" \
+  up -d --no-build --wait --wait-timeout 90
+~~~
+
+Trên máy cá nhân, forward cả web và callback:
+
+~~~bash
+ssh -N -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:8787:127.0.0.1:8787 \
+  -L 127.0.0.1:1457:127.0.0.1:1457 user@YOUR_VPS
+~~~
+
+Giữ terminal này mở, truy cập **http://localhost:8787** rồi chọn **Tiếp tục với OpenAI**. OpenAI gọi callback vào loopback trên máy cá nhân; SSH chuyển request tới Codex trên VPS. Port `1457` trên máy cá nhân phải còn trống và vẫn chỉ bind localhost. Cách này không bypass policy nguồn mạng/khu vực của OpenAI; nếu VPS bị upstream từ chối, dùng nguồn mạng được cho phép hoặc chạy Docker local.
 
 **Tạo `./manage` tùy chọn** cho kiểu source-root đơn giản này:
 

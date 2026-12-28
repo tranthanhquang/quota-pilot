@@ -10,6 +10,10 @@ Quản lý tài khoản Codex, theo dõi quota và đặt lịch kiểm thử c�
 
 **[English](#english) · [Tiếng Việt](#tieng-viet) · [Screenshots](#preview) · [Architecture](#architecture)**
 
+[![CI](https://github.com/tranthanhquang/quota-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/tranthanhquang/quota-pilot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](docs/DOCKER.md)
+
 Docker · CLI + Web · SQLite · OS keyring · English / Tiếng Việt · Light / Dark
 
 </div>

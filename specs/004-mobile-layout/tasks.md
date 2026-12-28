@@ -1,6 +1,6 @@
 # Mobile layout checklist — DONE
 
-2026-12-27. Scope: redesign mobile while preserving approved desktop. [Spec](spec.md), [plan](plan.md), [screenshots](../../docs/screenshots/README.md), [handoff](../../.agent/handoff.md).
+2026-12-27. Scope: redesign mobile while preserving approved desktop. [Spec](spec.md), [plan](plan.md), and [screenshots](../../docs/screenshots/README.md).
 
 | ID | Status | Objective / acceptance | Depends on | Actual evidence |
 |---|---|---|---|---|

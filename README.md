@@ -715,13 +715,12 @@ SQLite lưu metadata, quota, lịch sử và lịch chạy; Codex quản lý cre
 | [Architecture](docs/ARCHITECTURE.md) | Components and decisions |
 | [Specification](docs/SPEC.md) | Requirements / Yêu cầu |
 | [Research](specs/001-phase1-mvp/research.md) | Provider sources |
-| [Handoff](.agent/handoff.md) | Verification and pending work |
 
 <a id="license"></a>
 ## License / Giấy phép
 
-No repository license has been selected. Source availability alone does not grant open-source reuse rights. The maintainer must choose a license, add `LICENSE` and confirm redistribution terms before publication.
+Quota Pilot is released under the [MIT License](LICENSE). You may use, modify and redistribute it under the terms in that file.
 
-Repo chưa có giấy phép được chọn. Công khai source không tự cấp quyền tái sử dụng theo open-source. Chủ repo cần chọn license, thêm `LICENSE` và xác nhận quyền phân phối trước khi public.
+Quota Pilot được phát hành theo [giấy phép MIT](LICENSE). Bạn có thể sử dụng, chỉnh sửa và phân phối lại theo các điều khoản trong file đó.
 
 Third-party components keep their own licenses and service terms. / Thành phần bên thứ ba giữ giấy phép và điều khoản riêng.

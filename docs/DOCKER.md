@@ -89,7 +89,7 @@ npm run test:docker
 
 Script dùng project/image/volume/secret tạm riêng, build image, assert non-root/read-only/loopback-only port, web API từ chối thiếu access key, keyring mã hóa, metadata/secret tồn tại qua recreation, sai/missing unlock secret bị từ chối, singleton và Codex Linux unauthenticated preflight. Cleanup chỉ tài nguyên test-owned. Không đăng nhập hay gửi inference. Chạy Docker tests cần Docker daemon; npm chỉ dùng để gọi script Node, không cần install dependency trước.
 
-Tình trạng thực thi cuối cùng ghi trong [handoff](../.agent/handoff.md). Build/container test trên máy local không chứng minh đã triển khai lên VPS hoặc đã login được tài khoản thật. Code login qua device-code cần nghiệm thu tương tác riêng. Image build theo kiến trúc host; amd64/arm64 chỉ được đánh dấu đã kiểm chứng khi có build/runtime tương ứng.
+Kết quả kiểm thử public được ghi trong CI của repository. Build/container test trên máy local không chứng minh đã triển khai lên VPS hoặc đã login được tài khoản thật. Code login qua device-code cần nghiệm thu tương tác riêng. Image build theo kiến trúc host; amd64/arm64 chỉ được đánh dấu đã kiểm chứng khi có build/runtime tương ứng.
 
 ### Kết quả đã chạy (2026-12-27)
 

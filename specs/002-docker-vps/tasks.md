@@ -1,6 +1,6 @@
 # Docker/VPS checklist — authoritative
 
-2026-12-27: packaging/runtime implementation **DONE** on Linux ARM64; authorized native amd64 VPS deployment verified in [feature005](../005-vps-deploy/tasks.md). Live account acceptance remains **PARTIAL**; D06 is blocked. [Spec](spec.md), [plan](plan.md), [operations](../../docs/DOCKER.md), [exact handoff](../../.agent/handoff.md).
+2026-12-27: packaging/runtime implementation **DONE** on Linux ARM64; authorized native amd64 VPS deployment verified in [feature005](../005-vps-deploy/tasks.md). Live account acceptance remains **PARTIAL**; D06 is blocked. [Spec](spec.md), [plan](plan.md), and [operations](../../docs/DOCKER.md).
 
 | ID | Status | Objective / acceptance | Depends on | Files / actual evidence |
 |---|---|---|---|---|

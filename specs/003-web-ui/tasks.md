@@ -1,6 +1,6 @@
 # Web UI checklist — authoritative
 
-2026-12-27: implementation/API/automated gates and authorized VPS deployment complete; acceptance **PARTIAL** pending live account and physical-device/native-platform gates. [Spec](spec.md), [plan](plan.md), [usage](../../docs/WEB.md), [handoff](../../.agent/handoff.md).
+2026-12-27: implementation/API/automated gates and authorized VPS deployment complete; acceptance **PARTIAL** pending live account and physical-device/native-platform gates. [Spec](spec.md), [plan](plan.md), and [usage](../../docs/WEB.md).
 
 | ID | Status | Acceptance / objective | Depends on | Files / actual evidence |
 |---|---|---|---|---|

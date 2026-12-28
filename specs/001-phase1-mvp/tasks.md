@@ -1,6 +1,6 @@
 # Phase 1 checklist — authoritative
 
-Status at 2026-12-27: implementation/local gates complete, release **PARTIAL**. [Acceptance](spec.md), [exact evidence and handoff](../../.agent/handoff.md).
+Status at 2026-12-27: implementation/local gates complete, release **PARTIAL**. See [acceptance](spec.md) and the repository CI for public verification evidence.
 
 | ID | Status | Acceptance / objective | Dependencies | Files / actual evidence |
 |---|---|---|---|---|

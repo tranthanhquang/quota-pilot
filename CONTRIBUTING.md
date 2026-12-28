@@ -4,7 +4,7 @@ Thanks for helping improve Quota Pilot.
 
 ## Before opening a pull request
 
-1. Read [AGENTS.md](AGENTS.md) and the relevant documentation.
+1. Read the [README](README.md) and the relevant documentation.
 2. Keep credentials, OAuth URLs, account data, VPS details and generated files out of commits.
 3. Make focused changes and explain user-facing behavior in the pull request.
 4. Run the checks that apply to your change:

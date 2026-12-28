@@ -2,7 +2,7 @@
 
 ## Scope and baseline
 
-[Business requirements](SPEC.md): FR-01–FR-07 and Phase 1. FR-08 scheduler/daemon and Phase 2 are outside MVP. Discovery 2026-12-27 found documentation/Spec Kit only: no source, dependencies, database, tests, infrastructure or Git repository/revision. Constitution is an unfilled template; AGENTS.md governs. [Research](../specs/001-phase1-mvp/research.md), [ADRs](../.agent/decisions/).
+[Business requirements](SPEC.md): FR-01–FR-07 and Phase 1. FR-08 scheduler/daemon and Phase 2 are outside MVP. See [research](../specs/001-phase1-mvp/research.md) and the repository contribution guide for project context.
 
 ## Components
 
@@ -32,13 +32,13 @@ Target verified Codex 0.180.0; isolatedDynamicTools is experimental, fail closed
 
 ## Docker/VPS extension
 
-[ADR0004](../.agent/decisions/0004-docker-vps-keyring.md), [spec](../specs/002-docker-vps/spec.md) and [operations](DOCKER.md) cover the newly requested deployment surface. Multi-stage Dockerfile packages compiled CLI/production dependencies/Codex 0.180.0. One idle non-root container runs private D-Bus plus GNOME Secret Service. Compose exec launches explicit CLI commands inside that session; idle and healthcheck perform no upstream requests.
+[spec](../specs/002-docker-vps/spec.md) and [operations](DOCKER.md) cover the deployment surface. Multi-stage Dockerfile packages compiled CLI/production dependencies/Codex 0.180.0. One idle non-root container runs private D-Bus plus GNOME Secret Service. Compose exec launches explicit CLI commands inside that session; idle and healthcheck perform no upstream requests.
 
 /data persists application profiles/SQLite and XDG_DATA_HOME keyring files; /tmp tmpfs holds fixed D-Bus/runtime sockets. Encrypted keyring unlock comes only from /run/secrets/keyring_password. Volume-wide flock prevents concurrent keyring daemons; per-account locks still serialize auth operations. Default browser login remains on desktop; --device-auth opts into supported ChatGPT device flow with verification URL/code rendered by CLI, preserving identity/history rules. No service API, scheduler, plaintext credential fallback or public port added. Remote VPS and real account acceptance require separate execution evidence.
 
 ## Requested web extension (supersedes CLI-only presentation above)
 
-[ADR0005](../.agent/decisions/0005-owner-web-dashboard.md), [spec](../specs/003-web-ui/spec.md), [UI operations](WEB.md). src/web/server.ts adapts existing core through Node HTTP, static web/ assets copied to dist/web/public during build. No frontend/runtime framework; happy-dom is dev-only for DOM behavior tests after real browser control was unavailable. No fake provider flag in production.
+[spec](../specs/003-web-ui/spec.md) and [UI operations](WEB.md) describe the owner dashboard. src/web/server.ts adapts existing core through Node HTTP, static web/ assets copied to dist/web/public during build. No frontend/runtime framework; happy-dom is dev-only for DOM behavior tests after real browser control was unavailable. No fake provider flag in production.
 
 Owner access key is an atomic private file, acquired via CLI web-token. Browser in-memory Bearer authenticates APIs; strict local Host/Origin/body/task guards and CSP protect the added surface. Cached overview is read-only; login/status/test/logout/remove are bounded ephemeral tasks, renamed/history use existing service/store. Device verification URL/code are transient authorized task data; no token/password sent into application DB.
 
@@ -50,7 +50,7 @@ Web entrypoint runs beside D-Bus/keyring in the same container, health checks HT
 
 ## Explicit public HTTPS origin
 
-[Feature006](../specs/006-domain-https/tasks.md), [ADR0006](../.agent/decisions/0006-public-https-origin.md) and [HTTPS runbook](HTTPS.md) add user-authorized quota.example.com. Optional GPT_QUOTA_WEB_ORIGIN is parsed once as an exact canonical HTTPS origin; incoming Host selects the permitted public origin or existing localhost/port origin. Origin and fetch metadata remain enforced; forwarded headers never select authority. Default local behavior and owner auth remain unchanged, with no provider/schema/npm dependency changes.
+[Feature006](../specs/006-domain-https/tasks.md) and the [HTTPS runbook](HTTPS.md) add the optional public HTTPS origin. Optional GPT_QUOTA_WEB_ORIGIN is parsed once as an exact canonical HTTPS origin; incoming Host selects the permitted public origin or existing localhost/port origin. Origin and fetch metadata remain enforced; forwarded headers never select authority. Default local behavior and owner auth remain unchanged, with no provider/schema/npm dependency changes.
 
 Explicit compose.https.yaml adds Caddy on the same private Docker network; only proxy publishes80/443, HTTP redirects to HTTPS, app8787 remains loopback. Proxy has read-only root/config, only NET_BIND_SERVICE capability, separate persistent certificate/config volumes and no Docker socket/access log. Manage wrapper adds the HTTPS override when present in selected release; old localhost release is retained as previous. DNS and publicly trusted TLS are separate acceptance gates, never inferred from healthy app or running proxy.
 

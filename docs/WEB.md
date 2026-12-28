@@ -60,7 +60,7 @@ Mã quản trị chỉ được giữ trong bộ nhớ JavaScript, không cookie
 
 `npm run test:unit` gồm test DOM với happy-dom (dev-only), xác thực khóa, lọc/tìm, N/A, text injection, device code, xác nhận test, history và khóa trang. Đây là môi trường DOM giả lập, không chứng nhận pixel/layout trên browser thật. `npm run test:integration` kiểm HTTP/auth/Host/Origin/body/task queue và core/SQLite. `npm run test:docker` kiểm container web + keyring + private loopback + real Linux Codex unauthenticated preflight, không login/inference.
 
-Chrome/Edge điều khiển trực tiếp không được cấp quyền. Sau đó bạn đã cho phép Chromium headless riêng; [ảnh desktop/mobile thực tế](screenshots/README.md) đã chụp và xem ở viewport1440/390px, không tràn ngang hoặc lỗi JavaScript. Chưa nghiệm thu thiết bị mobile vật lý. Dữ liệu ảnh là mẫu, không có OAuth thật hoặc VPS bên ngoài. Xem [task state](../specs/003-web-ui/tasks.md) và [handoff](../.agent/handoff.md) cho kết quả thực tế và phần còn lại.
+Chrome/Edge điều khiển trực tiếp không được cấp quyền. Sau đó đã dùng Chromium headless riêng; [ảnh desktop/mobile thực tế](screenshots/README.md) đã chụp và xem ở viewport1440/390px, không tràn ngang hoặc lỗi JavaScript. Chưa nghiệm thu thiết bị mobile vật lý. Dữ liệu ảnh là mẫu, không có OAuth thật hoặc VPS bên ngoài. Xem [task state](../specs/003-web-ui/tasks.md) cho kết quả thực tế và phần còn lại.
 
 ## Bố cục dành riêng cho điện thoại
 

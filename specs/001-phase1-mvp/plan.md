@@ -1,6 +1,6 @@
 # Implementation Plan — Phase 1
 
-Date: 2026-12-27. Feature identifier 001-phase1-mvp; no Git branch/revision exists. [Spec](spec.md), [research](research.md), [architecture](../../docs/ARCHITECTURE.md), [ADRs](../../.agent/decisions/).
+Date: 2026-12-27. Feature identifier 001-phase1-mvp. [Spec](spec.md), [research](research.md), [architecture](../../docs/ARCHITECTURE.md).
 
 ## Technical context and gates
 

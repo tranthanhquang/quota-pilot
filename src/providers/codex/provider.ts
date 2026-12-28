@@ -43,7 +43,7 @@ export class CodexProvider implements QuotaProvider {
     const rpc = new RpcClient(command.command, command.args, workspace, codexEnvironment(profile));
     try {
       const initialized = await rpc.request('initialize', {
-        clientInfo: { name: 'gpt_quota_manager', title: 'GPT Quota Manager', version: '0.1.0' },
+        clientInfo: { name: 'gpt_quota_manager', title: 'GPT Quota Manager', version: '1.12.28' },
         capabilities: { experimentalApi: true },
       });
       const init = validated(z.object({ userAgent: z.string(), codexHome: z.string() }), initialized);

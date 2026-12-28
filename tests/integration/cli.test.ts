@@ -16,7 +16,7 @@ const cli = (...args: string[]) => exec(process.execPath, [binary, ...args], { e
 describe('built CLI', () => {
   it('help and version create no data or subprocess authentication', async () => {
     const help = await cli('--help'); expect(help.stdout).toContain('status'); expect(help.stderr).toBe('');
-    expect((await cli('--version')).stdout.trim()).toBe('0.1.0');
+    expect((await cli('--version')).stdout.trim()).toBe('1.12.28');
     expect((await cli('login', '--help')).stdout).toContain('--device-auth');
     expect(await readdir(root)).toEqual([]);
   });

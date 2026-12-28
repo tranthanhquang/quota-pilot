@@ -20,7 +20,7 @@ async function confirmation(message: string, yes?: boolean): Promise<boolean> {
 }
 
 export function createProgram(): Command {
-  const program = new Command().name('gpt-quota').description('Quản lý tài khoản và quota Codex cục bộ').version('0.1.0').showHelpAfterError();
+  const program = new Command().name('gpt-quota').description('Quản lý tài khoản và quota Codex cục bộ').version('1.12.28').showHelpAfterError();
   let store: Store | undefined;
   let service: AccountService | undefined;
   let root: string;

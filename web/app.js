@@ -1,4 +1,4 @@
-/* global document, window, fetch, setTimeout, clearTimeout, setInterval, clearInterval, URL, localStorage */
+/* global document, window, fetch, setTimeout, clearTimeout, URL, localStorage */
 const $ = selector => document.querySelector(selector);
 let token = '';
 let accounts = [];
@@ -13,6 +13,7 @@ let autoQuotaTimer;
 let autoQuotaRunning = false;
 const quotaErrors = new Map();
 const busy = new Set();
+const AUTO_QUOTA_INTERVAL_MS = 60_000;
 const copy = {
   vi: { workspace: 'Không gian làm việc', accounts: 'Tài khoản', guide: 'Hướng dẫn sử dụng', private: 'Kết nối riêng tư', overview: 'TỔNG QUAN', overviewTitle: 'Tài khoản của bạn', overviewDescription: 'Một nơi để theo dõi quota Codex và sẵn sàng cho công việc tiếp theo.', add: 'Thêm tài khoản', welcome: 'Biết giới hạn. Giữ nhịp làm việc.', welcomeDescription: 'Theo dõi cửa sổ 5 giờ, quota tuần và mốc reset từ Codex.', yourData: 'Dữ liệu của bạn · Máy của bạn', total: 'Tổng tài khoản', totalHelp: 'Trong không gian này', authenticated: 'Đã đăng nhập', authHelp: 'Trạng thái xác thực đã lưu', limited: 'Đã chạm giới hạn', limitedHelp: 'Theo lần kiểm tra gần nhất', list: 'Danh sách tài khoản', reload: 'Tải lại danh sách', all: 'Tất cả', needLogin: 'Cần đăng nhập', search: 'Tìm tên hoặc email…', empty: 'Một khởi đầu gọn gàng.', noResults: 'Chưa tìm thấy tài khoản.', emptyDescription: 'Thêm tài khoản ChatGPT đầu tiên để theo dõi quota và quản lý phiên làm việc của bạn.', addFirst: 'Thêm tài khoản đầu tiên', lock: 'Khóa', noData: 'Không có dữ liệu', remaining: ' còn lại', used: 'Đã dùng', noEmail: 'Chưa có email', processing: 'Đang xử lý yêu cầu…', neverChecked: 'Chưa kiểm tra quota · Chỉ đọc khi bạn yêu cầu', language: 'Ngôn ngữ', appearance: 'Giao diện', preferences: 'Tùy chọn giao diện', footer: 'Quota hiển thị từ lần kiểm tra gần nhất. Mốc reset không bảo đảm quota đã khôi phục.', footerTag: 'Ít thao tác hơn. Rõ ràng hơn.', personalWorkspace: 'Không gian cá nhân', localAdmin: 'Quản trị cục bộ', historyEyebrow: 'LỊCH SỬ HOẠT ĐỘNG', historyLoading: 'Đang tải lịch sử…', historyEmpty: 'Chưa có hoạt động nào được ghi lại.', guideEyebrow: 'GÓC HƯỚNG DẪN', guideTitle: 'Làm việc cùng Quota Pilot.', logout: 'Đăng xuất', accessEyebrow: 'KHÔNG GIAN CỦA BẠN', accessTitle: 'Chào mừng trở lại.', accessDescriptionFirst: 'Quản lý tài khoản, theo dõi quota.', accessDescriptionSecond: 'Mọi thứ trong một góc làm việc.', accessKeyLabel: 'Mã truy cập quản trị', accessPlaceholder: 'Nhập mã truy cập của bạn', accessSubmit: 'Mở không gian', accessFoot: 'Mã truy cập chỉ được giữ trong bộ nhớ của tab này.', autoCheckError: 'Tự động kiểm tra quota thất bại', signOutTitle: 'Đăng xuất giao diện?', signOutDescription: 'Bạn sẽ trở về màn hình mã truy cập. Các phiên tài khoản và dữ liệu quota vẫn được giữ nguyên.', notAvailable: 'Chưa có' },
   en: { workspace: 'Workspace', accounts: 'Accounts', guide: 'User guide', private: 'Private connection', overview: 'OVERVIEW', overviewTitle: 'Your accounts', overviewDescription: 'One place to track Codex quota and stay ready for your next task.', add: 'Add account', welcome: 'Know your limits. Keep your pace.', welcomeDescription: 'Track the 5-hour window, weekly quota and reset time from Codex.', yourData: 'Your data · Your machine', total: 'Total accounts', totalHelp: 'In this workspace', authenticated: 'Signed in', authHelp: 'Saved authentication status', limited: 'At limit', limitedHelp: 'Based on the latest check', list: 'Account list', reload: 'Reload list', all: 'All', needLogin: 'Needs sign-in', search: 'Search name or email…', empty: 'A clean start.', noResults: 'No accounts found.', emptyDescription: 'Add your first ChatGPT account to track quota and manage its session.', addFirst: 'Add your first account', lock: 'Lock', noData: 'No data', remaining: ' remaining', used: 'Used', noEmail: 'No email', processing: 'Processing request…', neverChecked: 'Quota not checked · Read only when requested', language: 'Language', appearance: 'Appearance', preferences: 'Interface preferences', footer: 'Quota shown from the latest check. Reset time does not guarantee recovery.', footerTag: 'Fewer steps. More clarity.', personalWorkspace: 'Personal workspace', localAdmin: 'Local administration', historyEyebrow: 'ACTIVITY HISTORY', historyLoading: 'Loading activity history…', historyEmpty: 'No activity has been recorded yet.', guideEyebrow: 'USER GUIDE', guideTitle: 'Work with Quota Pilot.', logout: 'Sign out', accessEyebrow: 'YOUR WORKSPACE', accessTitle: 'Welcome back.', accessDescriptionFirst: 'Manage accounts and track quota.', accessDescriptionSecond: 'Everything in one workspace.', accessKeyLabel: 'Admin access key', accessPlaceholder: 'Enter your access key', accessSubmit: 'Open workspace', accessFoot: "Your access key stays in this tab's memory.", autoCheckError: 'Automatic quota check failed', signOutTitle: 'Sign out of the workspace?', signOutDescription: 'You will return to the access-key screen. Account sessions and quota data will remain unchanged.', notAvailable: 'Not available' },
@@ -87,7 +88,7 @@ function toast(message, error = false) {
 }
 
 function lock() {
-  if (autoQuotaTimer) clearInterval(autoQuotaTimer); autoQuotaTimer = undefined; autoQuotaRunning = false; quotaErrors.clear();
+  if (autoQuotaTimer !== undefined) clearTimeout(autoQuotaTimer); autoQuotaTimer = undefined; autoQuotaRunning = false; quotaErrors.clear();
   token = ''; generation++; accounts = []; busy.clear();
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   $('#accounts-grid').replaceChildren(); $('#details-content').replaceChildren();
@@ -178,10 +179,11 @@ async function remote(account, action, remove = false) {
     const path = `/api/accounts/${account.id}${remove ? '' : `/${action}`}`;
     const started = await api(path, remove ? 'DELETE' : 'POST', action === 'status' ? {} : { confirmed: true });
     const result = await poll(started.taskId);
+    if (action === 'status') resetAutoQuotaTimer();
     await reload();
     if (action === 'test') showResult(account, result);
     else toast({ status: `Đã cập nhật quota của ${account.alias}.`, logout: `Đã đăng xuất ${account.alias}; lịch sử được giữ lại.`, remove: `Đã xóa tài khoản ${account.alias}.` }[action]);
-  } catch (error) { if (token) { toast(error.message, true); await reload().catch(() => {}); } }
+  } catch (error) { if (action === 'status' && token) resetAutoQuotaTimer(); if (token) { toast(error.message, true); await reload().catch(() => {}); } }
   finally { busy.delete(account.id); if (token) render(); }
 }
 
@@ -202,11 +204,14 @@ async function runAutomaticQuotaChecks() {
       } finally { busy.delete(account.id); }
     }
     if (token) await reload().catch(() => {});
-  } finally { autoQuotaRunning = false; if (token) render(); }
+  } finally { autoQuotaRunning = false; if (token) { render(); resetAutoQuotaTimer(); } }
 }
 function startAutoQuotaChecks() {
-  if (autoQuotaTimer) clearInterval(autoQuotaTimer);
-  autoQuotaTimer = setInterval(() => { void runAutomaticQuotaChecks(); }, 60_000);
+  resetAutoQuotaTimer();
+}
+function resetAutoQuotaTimer() {
+  if (autoQuotaTimer !== undefined) clearTimeout(autoQuotaTimer);
+  autoQuotaTimer = token ? setTimeout(() => { autoQuotaTimer = undefined; void runAutomaticQuotaChecks(); }, AUTO_QUOTA_INTERVAL_MS) : undefined;
 }
 window.runAutomaticQuotaChecks = runAutomaticQuotaChecks;
 

@@ -82,6 +82,15 @@ describe('dashboard DOM behavior (not a real browser rendering test)', () => {
     expect(alert.textContent).toContain('fixture quota unavailable');
   });
 
+  it('resets the automatic quota timer after a manual quota response', async () => {
+    await unlock();
+    const timer = vi.spyOn(window, 'setTimeout');
+    click(`[data-id="${fixtures[0]!.id}"] [data-action="status"]`);
+    await flush();
+    expect(timer.mock.calls.some(([, delay]) => delay === 60_000)).toBe(true);
+    timer.mockRestore();
+  });
+
   it('keeps personal workspace informational and opens preferences from the ellipsis menu', async () => {
     await unlock();
     expect(query('.sidebar-workspace').tagName).toBe('DIV');
